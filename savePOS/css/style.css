@@ -1,0 +1,68 @@
+:root {
+    --bg: #f6f4fb; --surface: #fdfcff; --text: #26233a; --muted: #6b6783;
+    --purple: #6d4fd6; --purple-dark: #53399f; --purple-soft: #ece7fb; --line: #ddd7f0;
+    --green: #1f7a4d; --green-soft: #e1f3ea; --amber: #8a5a00; --amber-soft: #fbefd5;
+    --radius: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding-bottom: 64px; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; line-height: 1.5; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 1.75rem; margin: 0 0 20px; }
+h2 { font-size: 1.25rem; margin: 40px 0 16px; padding-left: 12px; border-left: 5px solid var(--purple); }
+
+/* Navbar */
+.nav { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.nav-in { max-width: 960px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 24px; min-height: 60px; }
+.brand { font-size: 1.35rem; font-weight: 800; color: var(--purple); text-decoration: none; }
+.nav nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.nav nav a { padding: 8px 16px; border-radius: 999px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.nav nav a:hover { background: var(--purple-soft); color: var(--purple-dark); }
+.nav nav a.ativo { background: var(--purple); color: #fff; }
+
+/* Formulário */
+form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 20px;
+    box-shadow: 0 2px 10px rgba(109, 79, 214, .08); }
+form p { margin: 0 0 6px; font-weight: 600; font-size: .95rem; }
+.full { grid-column: 1 / -1; }
+input[type="number"], input[type="text"], input[type="date"], select {
+    width: 100%; padding: 11px 12px; font: inherit; color: var(--text); background: #fff;
+    border: 1.5px solid var(--line); border-radius: 10px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+form input[type="submit"] { justify-self: start; padding: 12px 28px; font: inherit; font-weight: 600;
+    color: #fff; background: var(--purple); border: 0; border-radius: 10px; cursor: pointer; }
+form input[type="submit"]:hover { background: var(--purple-dark); }
+
+/* Cartões e tabelas */
+section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    margin-bottom: 20px; overflow: hidden; box-shadow: 0 2px 10px rgba(109, 79, 214, .08); }
+section h3 { margin: 0; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 8px; font-size: 1.05rem; background: var(--purple-soft);
+    color: var(--purple-dark); border-bottom: 1px solid var(--line); }
+section h3 .total { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+section > p { margin: 0; padding: 16px 20px; color: var(--muted); }
+.tabela-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 20px; text-align: left; }
+th { font-size: .85rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { border-bottom: 1px solid #efebf8; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #f8f6fd; }
+td.valor { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.data { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td input[type="number"], td input[type="date"], td input[type="text"] { padding: 8px 10px; min-width: 120px; }
+td input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--purple); cursor: pointer; }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.badge.pago { background: var(--green-soft); color: var(--green); }
+.badge.pendente { background: var(--amber-soft); color: var(--amber); }
+
+.btn { padding: 6px 14px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--purple-dark);
+    background: var(--purple-soft); border: 0; border-radius: 8px; cursor: pointer; }
+.btn:hover { background: #ddd4f8; }
+.btn.salvar { background: var(--purple); color: #fff; }
+.btn.salvar:hover { background: var(--purple-dark); }
+.acoes { white-space: nowrap; display: flex; gap: 6px; }
+
+@media (max-width: 600px) { th, td { padding: 10px 12px; } section h3 { padding: 12px; } }
