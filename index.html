@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SavePos - POS</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="nav">
+    <div class="nav-in">
+        <a class="brand" href="index.html">SavePos</a>
+        <nav>
+            <a href="index.html" class="ativo" aria-current="page">POS</a>
+            <a href="documentos.html">Documentos</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <h1>Controle de POS</h1>
+
+    <form id="form-pos">
+        <div><p>Valor (R$)</p><input type="number" step="0.01" id="valor" required></div>
+        <div><p>Loja</p><select id="loja"></select></div>
+        <div><p>Dia da finalização</p><input type="date" id="d_fin" required></div>
+        <div><p>Dia do pagamento</p><input type="date" id="d_pag"></div>
+        <div class="full"><p>Observação</p><input type="text" id="obs"></div>
+        <input type="submit" value="Salvar">
+    </form>
+
+    <h2>POS sem data de pagamento</h2>
+    <div id="lista_pendentes"></div>
+
+    <h2>POS pagos</h2>
+    <div id="lista_pagos"></div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+    const selectLoja = document.getElementById('loja');
+    LOJAS.forEach(l => selectLoja.add(new Option(l.nome, l.id)));
+
+    document.getElementById('form-pos').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const novo = {
+            valor: document.getElementById('valor').value,
+            data_finalizacao: document.getElementById('d_fin').value,
+            data_pagamento: document.getElementById('d_pag').value || null,
+            loja: selectLoja.value,
+            observacao: document.getElementById('obs').value,
+        };
+
+        const { error } = await supa_client.from('tbl_pos').insert([novo]);
+        if (error) return alert('Erro ao salvar: ' + error.message);
+
+        e.target.reset();
+        carregar();
+    });
+
+    // Linha em modo de leitura
+    function linha(item, pago) {
+        const tr = document.createElement('tr');
+
+        const tdP = celula('', 'data');
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + (pago ? 'pago' : 'pendente');
+        badge.textContent = pago ? dataBR(item.data_pagamento) : 'Pendente';
+        tdP.appendChild(badge);
+
+        const tdA = document.createElement('td');
+        tdA.appendChild(botao('Editar', '', () => editar(tr, item)));
+
+        tr.append(
+            celula(moeda(item.valor), 'valor'),
+            celula(dataBR(item.data_finalizacao), 'data'),
+            tdP,
+            celula(item.observacao || ''),
+            tdA
+        );
+        return tr;
+    }
+
+    // Linha em modo de edição
+    function editar(tr, item) {
+        tr.innerHTML = '';
+
+        const campo = (tipo, valor, rotulo) => {
+            const td = document.createElement('td');
+            const input = document.createElement('input');
+            input.type = tipo;
+            input.value = valor || '';
+            input.setAttribute('aria-label', rotulo);
+            if (tipo === 'number') input.step = '0.01';
+            td.appendChild(input);
+            tr.appendChild(td);
+            return input;
+        };
+
+        const valor = campo('number', item.valor, 'Valor');
+        const fin = campo('date', item.data_finalizacao, 'Dia da finalização');
+        const pag = campo('date', item.data_pagamento, 'Dia do pagamento');
+        const obs = campo('text', item.observacao, 'Observação');
+
+        const tdA = document.createElement('td');
+        const acoes = document.createElement('div');
+        acoes.className = 'acoes';
+        acoes.append(
+            botao('Salvar', 'salvar', async () => {
+                const { error } = await supa_client.from('tbl_pos').update({
+                    valor: valor.value,
+                    data_finalizacao: fin.value,
+                    data_pagamento: pag.value || null,
+                    observacao: obs.value,
+                }).eq('id', item.id);
+
+                if (error) return alert('Erro ao atualizar: ' + error.message);
+                carregar();
+            }),
+            botao('Cancelar', '', carregar)
+        );
+        tdA.appendChild(acoes);
+        tr.appendChild(tdA);
+        valor.focus();
+    }
+
+    function criaLista(containerId, itens, pago) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+
+        LOJAS.forEach((loja) => {
+            const daLoja = itens.filter((i) => i.loja === loja.id);
+            const total = daLoja.reduce((soma, i) => soma + Number(i.valor), 0);
+
+            const secao = document.createElement('section');
+            secao.innerHTML = `<h3><span>${loja.nome}</span><span class="total">${moeda(total)}</span></h3>`;
+
+            if (daLoja.length === 0) {
+                const vazio = document.createElement('p');
+                vazio.textContent = 'Nenhum registro.';
+                secao.appendChild(vazio);
+            } else {
+                const scroll = document.createElement('div');
+                scroll.className = 'tabela-scroll';
+                scroll.innerHTML = `<table>
+                    <thead><tr><th>Valor</th><th>Finalização</th><th>Pagamento</th><th>Observação</th><th>Ações</th></tr></thead>
+                    <tbody></tbody></table>`;
+                daLoja.forEach((item) => scroll.querySelector('tbody').appendChild(linha(item, pago)));
+                secao.appendChild(scroll);
+            }
+            container.appendChild(secao);
+        });
+    }
+
+    async function carregar() {
+        const { data, error } = await supa_client
+            .from('tbl_pos').select('*').order('id', { ascending: false });
+
+        if (error) return console.error('Erro ao buscar os dados:', error.message);
+
+        criaLista('lista_pendentes', data.filter((i) => !i.data_pagamento), false);
+        criaLista('lista_pagos', data.filter((i) => i.data_pagamento), true);
+    }
+
+    carregar();
+</script>
+</body>
+</html>
